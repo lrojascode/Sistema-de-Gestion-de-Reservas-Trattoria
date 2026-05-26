@@ -1,0 +1,288 @@
+<!-- dashboard.html -->
+<div class="dashboard-container animate-fade-in" style="max-width: 1400px; margin: 0 auto; padding: 2rem;">
+  
+  <!-- Navbar Premium Superior -->
+  <nav class="glass-panel" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 2.5rem; border-radius: var(--radius-md); margin-bottom: 3rem;">
+    <div style="display: flex; align-items: center; gap: 1rem;">
+      <span style="font-family: var(--font-serif); font-size: 1.8rem; font-weight: 800; color: var(--color-brand-terracota);">Trattoria Da Noi</span>
+      <span style="background-color: var(--color-brand-terracota-light); color: var(--color-brand-terracota-dark); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; padding: 0.25rem 0.6rem; border-radius: 4px; letter-spacing: 0.5px;">Staff Portal</span>
+    </div>
+    
+    <div style="display: flex; align-items: center; gap: 1.5rem;">
+      <a routerLink="/" style="font-weight: 500; color: var(--color-text-charcoal); font-size: 0.95rem;">Ver Portal Público</a>
+      <a routerLink="/costeo" style="font-weight: 600; color: var(--color-secondary-oliva); font-size: 0.95rem;">Simulador Costeo Chef</a>
+      <div style="width: 1px; height: 20px; background-color: #D2C9C0;"></div>
+      <div style="text-align: right;">
+        <p style="font-weight: 600; font-size: 0.9rem; color: var(--color-text-charcoal);">{{ authService.currentUser()?.nombre }}</p>
+        <p style="font-size: 0.75rem; color: var(--color-text-muted); text-transform: uppercase; font-weight: 500;">Rol: {{ authService.currentUser()?.rol }}</p>
+      </div>
+      <button (click)="logout()" class="btn btn-outline" style="padding: 0.5rem 1.25rem; font-size: 0.85rem; border-radius: var(--radius-sm);">
+        Cerrar Sesión
+      </button>
+    </div>
+  </nav>
+
+  <!-- Filtro de Fecha y Hito Día del Gnocchi -->
+  <header style="display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: center; margin-bottom: 3rem;">
+    <div>
+      <h1 style="font-size: 2.5rem; color: var(--color-brand-terracota-dark); font-weight: 800; letter-spacing: -0.5px;">Panel de Reservas del Local</h1>
+      <p style="color: var(--color-text-muted); font-size: 1.05rem;">Monitoreo en tiempo real del plano de mesas, capturas del Club Da Noi y pre-selecciones de cocina.</p>
+    </div>
+    
+    <div class="glass-panel" style="padding: 1rem 1.5rem; border-radius: var(--radius-md); display: flex; align-items: center; gap: 1rem; border: 1px solid #D9D2C9;">
+      <label for="filtroFecha" style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--color-text-charcoal);">Fecha:</label>
+      <input type="date" id="filtroFecha" [value]="fechaFiltro()" (change)="onFechaCambia($any($event.target).value)" style="padding: 0.5rem 1rem; font-family: var(--font-sans); border: 1px solid #D2C9C0; border-radius: var(--radius-sm); font-size: 0.95rem; font-weight: 600; color: var(--color-brand-terracota-dark);" />
+    </div>
+  </header>
+
+  <!-- Fila de Tarjetas de Métricas -->
+  <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 3rem;">
+    
+    <!-- Total Reservas -->
+    <div class="glass-panel" style="padding: 1.5rem 2rem; border-radius: var(--radius-md); border-left: 5px solid var(--color-secondary-oliva);">
+      <p style="font-size: 0.85rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; color: var(--color-text-muted);">Total Agendadas</p>
+      <p style="font-family: var(--font-serif); font-size: 2.8rem; font-weight: 800; margin-top: 0.25rem; color: var(--color-secondary-oliva-dark);">
+        {{ totalReservas() }}
+      </p>
+    </div>
+
+    <!-- Confirmadas -->
+    <div class="glass-panel" style="padding: 1.5rem 2rem; border-radius: var(--radius-md); border-left: 5px solid #2ECC71;">
+      <p style="font-size: 0.85rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; color: var(--color-text-muted);">Confirmadas / Sentadas</p>
+      <p style="font-family: var(--font-serif); font-size: 2.8rem; font-weight: 800; margin-top: 0.25rem; color: #27AE60;">
+        {{ reservasConfirmadas() }}
+      </p>
+    </div>
+
+    <!-- Pendientes -->
+    <div class="glass-panel" style="padding: 1.5rem 2rem; border-radius: var(--radius-md); border-left: 5px solid #F39C12;">
+      <p style="font-size: 0.85rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; color: var(--color-text-muted);">Por Confirmar (Nonna)</p>
+      <p style="font-family: var(--font-serif); font-size: 2.8rem; font-weight: 800; margin-top: 0.25rem; color: #D35400;">
+        {{ reservasPendientes() }}
+      </p>
+    </div>
+
+    <!-- Día del Gnocchi Hito o CRM Club -->
+    @if (esDiaDelGnocchi()) {
+      <div class="glass-panel gnocchi-gold-theme" style="padding: 1.5rem 2rem; border-radius: var(--radius-md);">
+        <p style="font-size: 0.85rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; color: var(--color-gold-gnocchi-dark);">Pre-selección Gnocchi 🍝</p>
+        <p style="font-family: var(--font-serif); font-size: 2.8rem; font-weight: 800; margin-top: 0.25rem; color: var(--color-gold-gnocchi-dark);">
+          {{ preseleccionadosGnocchi() }}
+        </p>
+      </div>
+    } @else {
+      <div class="glass-panel" style="padding: 1.5rem 2rem; border-radius: var(--radius-md); border-left: 5px solid var(--color-brand-terracota);">
+        <p style="font-size: 0.85rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; color: var(--color-text-muted);">Capturas CRM Club Da Noi</p>
+        <p style="font-family: var(--font-serif); font-size: 2.8rem; font-weight: 800; margin-top: 0.25rem; color: var(--color-brand-terracota-dark);">
+          {{ fidelizadosClub() }}
+        </p>
+      </div>
+    }
+
+  </div>
+
+  <!-- Contenido en Dos Columnas -->
+  <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: start;">
+    
+    <!-- Columna Izquierda: Listado de Reservas -->
+    <section class="glass-panel" style="padding: 2.5rem; border-radius: var(--radius-lg);">
+      <h2 style="font-size: 1.8rem; margin-bottom: 2rem; border-bottom: 1px solid #E5DFD5; padding-bottom: 0.75rem;">Listado de Reservas</h2>
+      
+      @if (reservas().length === 0) {
+        <div style="text-align: center; padding: 4rem 1rem; color: var(--color-text-muted);">
+          <p style="font-size: 1.2rem; font-family: var(--font-serif); font-style: italic;">No se registran reservas para esta fecha.</p>
+        </div>
+      } @else {
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem;">
+            <thead>
+              <tr style="border-bottom: 2px solid #E5DFD5; color: var(--color-text-charcoal); font-weight: 700; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.5px;">
+                <th style="padding: 1rem 0.5rem;">Hora</th>
+                <th style="padding: 1rem 0.5rem;">Cliente</th>
+                <th style="padding: 1rem 0.5rem;">Mesa</th>
+                <th style="padding: 1rem 0.5rem;">Zona</th>
+                <th style="padding: 1rem 0.5rem;">Detalles</th>
+                <th style="padding: 1rem 0.5rem;">Estado</th>
+                <th style="padding: 1rem 0.5rem; text-align: right;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (res of reservas(); track res.id) {
+                <tr [style.opacity]="res.estado === 'CANCELADA' ? '0.6' : '1'"
+                    style="border-bottom: 1px solid #ECE7DE; transition: var(--transition-standard);">
+                  
+                  <!-- Hora -->
+                  <td style="padding: 1.25rem 0.5rem; font-weight: 700; color: var(--color-brand-terracota-dark);">
+                    {{ res.fechaHora | date:'HH:mm' }}
+                  </td>
+
+                  <!-- Cliente -->
+                  <td style="padding: 1.25rem 0.5rem;">
+                    <p style="font-weight: 600; color: var(--color-text-charcoal);">{{ res.clienteNombre }}</p>
+                    <p style="font-size: 0.8rem; color: var(--color-text-muted);">{{ res.clienteTelefono }}</p>
+                  </td>
+
+                  <!-- Mesa -->
+                  <td style="padding: 1.25rem 0.5rem; font-weight: 600;">
+                    Mesa {{ res.numeroMesa }} <span style="font-size: 0.8rem; font-weight: normal; color: var(--color-text-muted);">(Cap. {{ res.capacidadMesa }})</span>
+                  </td>
+
+                  <!-- Zona -->
+                  <td style="padding: 1.25rem 0.5rem; font-size: 0.85rem; font-weight: 500;">
+                    <span [style.background-color]="res.zona === 'COMEDOR_NONNA' ? 'var(--color-brand-terracota-light)' : 'var(--color-secondary-oliva-light)'"
+                          [style.color]="res.zona === 'COMEDOR_NONNA' ? 'var(--color-brand-terracota-dark)' : 'var(--color-secondary-oliva-dark)'"
+                          style="padding: 0.2rem 0.5rem; border-radius: 4px; text-transform: uppercase;">
+                      {{ res.zona === 'COMEDOR_NONNA' ? 'Nonna' : (res.zona === 'SALON_PRINCIPAL' ? 'Salón' : 'Terraza') }}
+                    </span>
+                  </td>
+
+                  <!-- Detalles Gnocchi / Club -->
+                  <td style="padding: 1.25rem 0.5rem; font-size: 0.8rem;">
+                    @if (res.preseleccionaGnocchi) {
+                      <span class="gnocchi-gold-badge" style="font-size: 0.7rem; padding: 0.1rem 0.4rem; margin-bottom: 0.2rem; display: inline-flex;">Gnocchi 🍝</span>
+                    }
+                    @if (res.unirseClub) {
+                      <span style="background-color: #EBF5FB; color: #2980B9; border: 1px solid #AED6F1; font-size: 0.7rem; padding: 0.1rem 0.4rem; border-radius: 50px; font-weight: 600; display: inline-flex;">Club CRM</span>
+                    }
+                    @if (!res.preseleccionaGnocchi && !res.unirseClub) {
+                      <span style="color: var(--color-text-muted); font-style: italic;">Sin extras</span>
+                    }
+                  </td>
+
+                  <!-- Estado -->
+                  <td style="padding: 1.25rem 0.5rem; font-size: 0.85rem; font-weight: 700;">
+                    @if (res.estado === 'PENDIENTE') {
+                      <span style="color: #D35400; background-color: #FEF9E7; border: 1px solid #FADBD8; padding: 0.25rem 0.6rem; border-radius: 50px; font-size: 0.75rem;">PENDIENTE</span>
+                    }
+                    @if (res.estado === 'CONFIRMADA') {
+                      <span style="color: #27AE60; background-color: #E8F8F5; border: 1px solid #D1F2EB; padding: 0.25rem 0.6rem; border-radius: 50px; font-size: 0.75rem;">CONFIRMADA</span>
+                    }
+                    @if (res.estado === 'CANCELADA') {
+                      <span style="color: #C0392B; background-color: #FDEDEC; border: 1px solid #FADBD8; padding: 0.25rem 0.6rem; border-radius: 50px; font-size: 0.75rem;">CANCELADA</span>
+                    }
+                    @if (res.estado === 'ASISTIDA') {
+                      <span style="color: #2980B9; background-color: #EAF2F8; border: 1px solid #D4E6F1; padding: 0.25rem 0.6rem; border-radius: 50px; font-size: 0.75rem;">ASISTIÓ</span>
+                    }
+                  </td>
+
+                  <!-- Acciones -->
+                  <td style="padding: 1.25rem 0.5rem; text-align: right; white-space: nowrap;">
+                    @if (res.estado === 'PENDIENTE') {
+                      <button (click)="confirmarReserva(res.id)" class="btn btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; border-radius: var(--radius-sm); margin-right: 0.4rem; background-color: #27AE60;">
+                        Confirmar
+                      </button>
+                    }
+                    @if (res.estado === 'CONFIRMADA') {
+                      <button (click)="marcarAsistencia(res.id)" class="btn btn-secondary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; border-radius: var(--radius-sm); margin-right: 0.4rem;">
+                        Sentar
+                      </button>
+                    }
+                    @if (res.estado !== 'CANCELADA' && res.estado !== 'ASISTIDA') {
+                      <button (click)="cancelarReserva(res.id)" class="btn btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.8rem; border-radius: var(--radius-sm); color: #C0392B; border-color: #C0392B;">
+                        Cancelar
+                      </button>
+                    }
+                  </td>
+
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <!-- Columna Derecha: Mapa de Distribución Física de Mesas -->
+    <section class="glass-panel" style="padding: 2.5rem; border-radius: var(--radius-lg);">
+      <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem; border-bottom: 1px solid #E5DFD5; padding-bottom: 0.75rem;">Mapa Físico de Mesas</h2>
+      <p style="font-size: 0.9rem; color: var(--color-text-muted); margin-bottom: 2rem;">Colores en tiempo real: Verde (Libre), Naranja (Por Confirmar), Rojo (Ocupada/Reservada).</p>
+      
+      <!-- Mesas por zonas -->
+      <div style="display: flex; flex-direction: column; gap: 2rem;">
+        
+        <!-- Comedor de la Nonna -->
+        <div>
+          <h3 style="font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--color-brand-terracota); display: flex; justify-content: space-between; align-items: center;">
+            <span>Comedor de la Nonna</span>
+            <span style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; background-color: var(--color-brand-terracota-light); padding: 0.1rem 0.5rem; border-radius: 4px; color: var(--color-brand-terracota-dark);">Zona Histórica</span>
+          </h3>
+          <div class="floor-plan" style="grid-template-columns: repeat(3, 1fr); padding: 1rem;">
+            @for (mesa of mesas(); track mesa.id) {
+              @if (mesa.zona === 'COMEDOR_NONNA') {
+                <div [class.occupied]="getMesaStatus(mesa.id) === 'CONFIRMED'"
+                     [style.border-color]="getMesaStatus(mesa.id) === 'PENDING' ? '#F39C12' : (getMesaStatus(mesa.id) === 'CONFIRMED' ? '#E74C3C' : '#2ECC71')"
+                     [style.background-color]="getMesaStatus(mesa.id) === 'PENDING' ? '#FEF9E7' : (getMesaStatus(mesa.id) === 'CONFIRMED' ? '#FDEDEC' : '#E8F8F5')"
+                     [title]="getMesaBookingDetails(mesa.id)"
+                     class="mesa-card">
+                  <span [style.background-color]="getMesaStatus(mesa.id) === 'PENDING' ? '#F39C12' : (getMesaStatus(mesa.id) === 'CONFIRMED' ? '#E74C3C' : '#2ECC71')"
+                        class="status-indicator"></span>
+                  <span class="mesa-number">{{ mesa.numeroMesa }}</span>
+                  <span class="mesa-cap">Cap. {{ mesa.capacidad }}</span>
+                  <p style="font-size: 0.65rem; font-weight: 500; margin-top: 0.2rem; max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-muted);">
+                    {{ getMesaBookingDetails(mesa.id) }}
+                  </p>
+                </div>
+              }
+            }
+          </div>
+        </div>
+
+        <!-- Salón Principal -->
+        <div>
+          <h3 style="font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--color-secondary-oliva-dark); display: flex; justify-content: space-between; align-items: center;">
+            <span>Salón Principal</span>
+            <span style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; background-color: var(--color-secondary-oliva-light); padding: 0.1rem 0.5rem; border-radius: 4px; color: var(--color-secondary-oliva-dark);">Zona de Arte</span>
+          </h3>
+          <div class="floor-plan" style="grid-template-columns: repeat(4, 1fr); padding: 1rem;">
+            @for (mesa of mesas(); track mesa.id) {
+              @if (mesa.zona === 'SALON_PRINCIPAL') {
+                <div [class.occupied]="getMesaStatus(mesa.id) === 'CONFIRMED'"
+                     [style.border-color]="getMesaStatus(mesa.id) === 'PENDING' ? '#F39C12' : (getMesaStatus(mesa.id) === 'CONFIRMED' ? '#E74C3C' : '#2ECC71')"
+                     [style.background-color]="getMesaStatus(mesa.id) === 'PENDING' ? '#FEF9E7' : (getMesaStatus(mesa.id) === 'CONFIRMED' ? '#FDEDEC' : '#E8F8F5')"
+                     [title]="getMesaBookingDetails(mesa.id)"
+                     class="mesa-card">
+                  <span [style.background-color]="getMesaStatus(mesa.id) === 'PENDING' ? '#F39C12' : (getMesaStatus(mesa.id) === 'CONFIRMED' ? '#E74C3C' : '#2ECC71')"
+                        class="status-indicator"></span>
+                  <span class="mesa-number">{{ mesa.numeroMesa }}</span>
+                  <span class="mesa-cap">Cap. {{ mesa.capacidad }}</span>
+                  <p style="font-size: 0.65rem; font-weight: 500; margin-top: 0.2rem; max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-muted);">
+                    {{ getMesaBookingDetails(mesa.id) }}
+                  </p>
+                </div>
+              }
+            }
+          </div>
+        </div>
+
+        <!-- Terraza y Emporio -->
+        <div>
+          <h3 style="font-size: 1.2rem; margin-bottom: 0.75rem; color: var(--color-text-charcoal); display: flex; justify-content: space-between; align-items: center;">
+            <span>Terraza y Emporio</span>
+            <span style="font-size: 0.75rem; font-weight: 600; text-transform: uppercase; background-color: #E2DDD5; padding: 0.1rem 0.5rem; border-radius: 4px; color: var(--color-text-charcoal);">Zona Casual</span>
+          </h3>
+          <div class="floor-plan" style="grid-template-columns: repeat(4, 1fr); padding: 1rem;">
+            @for (mesa of mesas(); track mesa.id) {
+              @if (mesa.zona === 'TERRAZA_EMPORIO') {
+                <div [class.occupied]="getMesaStatus(mesa.id) === 'CONFIRMED'"
+                     [style.border-color]="getMesaStatus(mesa.id) === 'PENDING' ? '#F39C12' : (getMesaStatus(mesa.id) === 'CONFIRMED' ? '#E74C3C' : '#2ECC71')"
+                     [style.background-color]="getMesaStatus(mesa.id) === 'PENDING' ? '#FEF9E7' : (getMesaStatus(mesa.id) === 'CONFIRMED' ? '#FDEDEC' : '#E8F8F5')"
+                     [title]="getMesaBookingDetails(mesa.id)"
+                     class="mesa-card">
+                  <span [style.background-color]="getMesaStatus(mesa.id) === 'PENDING' ? '#F39C12' : (getMesaStatus(mesa.id) === 'CONFIRMED' ? '#E74C3C' : '#2ECC71')"
+                        class="status-indicator"></span>
+                  <span class="mesa-number">{{ mesa.numeroMesa }}</span>
+                  <span class="mesa-cap">Cap. {{ mesa.capacidad }}</span>
+                  <p style="font-size: 0.65rem; font-weight: 500; margin-top: 0.2rem; max-width: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-muted);">
+                    {{ getMesaBookingDetails(mesa.id) }}
+                  </p>
+                </div>
+              }
+            }
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+</div>
