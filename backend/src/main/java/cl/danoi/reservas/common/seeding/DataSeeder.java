@@ -79,32 +79,27 @@ public class DataSeeder implements CommandLineRunner {
             }
         }
 
-        // 3. Sembrar Usuarios
-        if (!usuarioRepository.existsByEmail("admin@danoi.cl")) {
-            usuarioRepository.save(Usuario.builder()
-                    .nombre("Administrador Da Noi")
-                    .email("admin@danoi.cl")
-                    .password(passwordEncoder.encode("admin123"))
-                    .rol(Rol.ADMIN)
-                    .build());
-        }
+        // 3. Sembrar/Actualizar Usuarios
+        updateOrCreateUser("admin@danoi.cl", "Administrador Da Noi", "admin123", Rol.ADMIN);
+        updateOrCreateUser("recepcion@danoi.cl", "Recepcionista Da Noi", "recepcion123", Rol.RECEPCIONISTA);
+        updateOrCreateUser("admin1@danoi.cl", "Administrador Secundario", "admin1234", Rol.ADMIN);
+    }
 
-        if (!usuarioRepository.existsByEmail("recepcion@danoi.cl")) {
+    private void updateOrCreateUser(String email, String nombre, String password, Rol rol) {
+        Usuario usuario = usuarioRepository.findByEmail(email).orElse(null);
+        if (usuario == null) {
             usuarioRepository.save(Usuario.builder()
-                    .nombre("Recepcionista Da Noi")
-                    .email("recepcion@danoi.cl")
-                    .password(passwordEncoder.encode("recepcion123"))
-                    .rol(Rol.RECEPCIONISTA)
+                    .nombre(nombre)
+                    .email(email)
+                    .password(passwordEncoder.encode(password))
+                    .rol(rol)
                     .build());
-        }
-
-        if (!usuarioRepository.existsByEmail("admin1@danoi.cl")) {
-            usuarioRepository.save(Usuario.builder()
-                    .nombre("Administrador Secundario")
-                    .email("admin1@danoi.cl")
-                    .password(passwordEncoder.encode("admin1234"))
-                    .rol(Rol.ADMIN)
-                    .build());
+        } else {
+            usuario.setPassword(passwordEncoder.encode(password));
+            usuario.setNombre(nombre);
+            usuario.setRol(rol);
+            usuarioRepository.save(usuario);
         }
     }
 }
+
