@@ -1,0 +1,175 @@
+<!-- costeo.html -->
+<div class="costeo-container animate-fade-in" style="max-width: 1200px; margin: 0 auto; padding: 2rem;">
+  
+  <!-- Navbar Premium Superior -->
+  <nav class="glass-panel" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 2.5rem; border-radius: var(--radius-md); margin-bottom: 3rem;">
+    <div style="display: flex; align-items: center; gap: 1rem;">
+      <span style="font-family: var(--font-serif); font-size: 1.8rem; font-weight: 800; color: var(--color-brand-terracota);">Trattoria Da Noi</span>
+      <span style="background-color: var(--color-brand-terracota-light); color: var(--color-brand-terracota-dark); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; padding: 0.25rem 0.6rem; border-radius: 4px; letter-spacing: 0.5px;">Chef Simulator</span>
+    </div>
+    
+    <div style="display: flex; align-items: center; gap: 1.5rem;">
+      <a routerLink="/" style="font-weight: 500; color: var(--color-text-charcoal); font-size: 0.95rem;">Ver Portal Público</a>
+      <a routerLink="/dashboard" style="font-weight: 600; color: var(--color-secondary-oliva); font-size: 0.95rem;">Panel de Reservas</a>
+      <div style="width: 1px; height: 20px; background-color: #D2C9C0;"></div>
+      <div style="text-align: right;">
+        <p style="font-weight: 600; font-size: 0.9rem; color: var(--color-text-charcoal);">{{ authService.currentUser()?.nombre }}</p>
+        <p style="font-size: 0.75rem; color: var(--color-text-muted); text-transform: uppercase; font-weight: 500;">Rol: {{ authService.currentUser()?.rol }}</p>
+      </div>
+      <button (click)="authService.logout()" class="btn btn-outline" style="padding: 0.5rem 1.25rem; font-size: 0.85rem; border-radius: var(--radius-sm);">
+        Cerrar Sesión
+      </button>
+    </div>
+  </nav>
+
+  <!-- Header -->
+  <header style="margin-bottom: 3rem;">
+    <h1 style="font-size: 2.5rem; color: var(--color-brand-terracota-dark); font-weight: 800; letter-spacing: -0.5px;">Simulador de Costeo Culinario</h1>
+    <p style="color: var(--color-text-muted); font-size: 1.05rem;">Optimización matemática basada en el factor de margen del 70% ($P_v = C_i / 0.30$). Asegurando el éxito del Emporio.</p>
+  </header>
+
+  <!-- Simulador en Dos Columnas -->
+  <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 3rem; align-items: start;">
+    
+    <!-- Columna Izquierda: Formulario de Simulación -->
+    <section class="glass-panel" style="padding: 2.5rem; border-radius: var(--radius-lg);">
+      <h2 style="font-size: 1.8rem; margin-bottom: 1.5rem; border-bottom: 1px solid #E5DFD5; padding-bottom: 0.75rem;">Simular Receta</h2>
+      
+      <form (submit)="onSubmit(); $event.preventDefault()">
+        <!-- Nombre de la Receta -->
+        <div class="form-group">
+          <label>Nombre de la Receta / Lanzamiento</label>
+          <input [formField]="costeoForm.nombreReceta" placeholder="Ej. Agnolotti de Alcachofas" style="height: 48px;" />
+          @if (costeoForm.nombreReceta().touched() && costeoForm.nombreReceta().errors().length) {
+            <span class="error-msg">{{ costeoForm.nombreReceta().errors()[0].message }}</span>
+          }
+        </div>
+
+        <!-- Costo de Ingredientes -->
+        <div class="form-group" style="margin-bottom: 2rem;">
+          <label>Costo Primo de Ingredientes ($C_i$ en CLP)</label>
+          <input type="number" [formField]="costeoForm.ingredienteCosto" placeholder="Ej. 4500" style="height: 48px;" />
+          @if (costeoForm.ingredienteCosto().touched() && costeoForm.ingredienteCosto().errors().length) {
+            <span class="error-msg">{{ costeoForm.ingredienteCosto().errors()[0].message }}</span>
+          }
+        </div>
+
+        <!-- Botón Calcular -->
+        <button type="submit" 
+                [disabled]="costeoForm().invalid()" 
+                class="btn btn-primary" 
+                style="width: 100%; height: 50px; font-size: 1rem; border-radius: var(--radius-sm); text-transform: uppercase; font-weight: 700;">
+          Calcular Precio Sugerido
+        </button>
+      </form>
+    </section>
+
+    <!-- Columna Derecha: Resultado & Historial -->
+    <div>
+      
+      <!-- Resultado en Tiempo Real -->
+      @if (resultadoSimulacion()) {
+        <section class="glass-panel animate-fade-in" style="padding: 2.5rem; border-radius: var(--radius-lg); border: 2px solid var(--color-secondary-oliva); margin-bottom: 2.5rem; background: linear-gradient(135deg, var(--color-secondary-oliva-light) 0%, #FAF8F5 100%);">
+          <h2 style="font-size: 1.8rem; margin-bottom: 0.5rem; color: var(--color-secondary-oliva-dark);">Resultado de Simulación</h2>
+          <p style="font-size: 0.9rem; color: var(--color-text-muted); margin-bottom: 1.5rem; font-style: italic;">
+            Fórmula corporativa aplicada con un Food Cost de {{ resultadoSimulacion()?.foodCostPercentage | number:'1.0-1' }}%
+          </p>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; align-items: center;">
+            <div>
+              <p style="font-size: 0.85rem; text-transform: uppercase; font-weight: 700; color: var(--color-text-muted);">Receta</p>
+              <p style="font-size: 1.4rem; font-weight: 700; color: var(--color-text-charcoal); font-family: var(--font-serif);">
+                {{ resultadoSimulacion()?.nombreReceta }}
+              </p>
+            </div>
+            
+            <div style="text-align: right; background-color: #fff; padding: 1rem; border-radius: var(--radius-md); border: 1px solid #D2C9C0;">
+              <p style="font-size: 0.8rem; text-transform: uppercase; font-weight: 700; color: var(--color-brand-terracota);">Precio Sugerido ($P_v$)</p>
+              <p style="font-family: var(--font-serif); font-size: 2rem; font-weight: 800; color: var(--color-brand-terracota-dark); margin-top: 0.25rem;">
+                ${{ resultadoSimulacion()?.precioVentaSugerido | number:'1.0-0' }} CLP
+              </p>
+            </div>
+          </div>
+
+          <!-- Gráfico de distribución de Costos / Margen -->
+          <div style="margin-bottom: 2rem;">
+            <p style="font-size: 0.85rem; font-weight: 700; color: var(--color-text-charcoal); margin-bottom: 0.5rem; text-transform: uppercase;">Estructura de Costos y Margen:</p>
+            <div style="display: flex; height: 28px; border-radius: 50px; overflow: hidden; font-size: 0.8rem; font-weight: 700; color: #fff;">
+              <!-- 30% Costo Ingredientes -->
+              <div [style.width.%]="resultadoSimulacion()?.foodCostPercentage" 
+                   style="background-color: var(--color-brand-terracota); display: flex; align-items: center; justify-content: center;">
+                Cost: {{ resultadoSimulacion()?.foodCostPercentage | number:'1.0-0' }}%
+              </div>
+              <!-- 70% Margen Bruto -->
+              <div [style.width.%]="resultadoSimulacion()?.margenBruto" 
+                   style="background-color: var(--color-secondary-oliva); display: flex; align-items: center; justify-content: center;">
+                Margin: {{ resultadoSimulacion()?.margenBruto | number:'1.0-0' }}%
+              </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-top: 0.4rem; color: var(--color-text-muted); font-weight: 500;">
+              <span>Costo Primo: ${{ resultadoSimulacion()?.ingredienteCosto | number:'1.0-0' }} CLP</span>
+              <span>Contribución: ${{ (resultadoSimulacion()!.precioVentaSugerido - resultadoSimulacion()!.ingredienteCosto) | number:'1.0-0' }} CLP</span>
+            </div>
+          </div>
+
+          <!-- Acción Guardar -->
+          <button (click)="guardarEnHistorial()" class="btn btn-secondary" style="width: 100%; height: 46px; border-radius: var(--radius-sm); font-weight: 700; background-color: var(--color-secondary-oliva);">
+            ✔ Guardar en Lanzamientos de Carta
+          </button>
+        </section>
+      }
+
+      <!-- Historial / Lanzamientos Guardados -->
+      <section class="glass-panel" style="padding: 2.5rem; border-radius: var(--radius-lg);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid #E5DFD5; padding-bottom: 0.75rem;">
+          <h2 style="font-size: 1.6rem; color: var(--color-text-charcoal);">Historial de Lanzamientos R&D</h2>
+          @if (historialRecetas().length > 0) {
+            <button (click)="limpiarHistorial()" style="background: none; border: none; color: var(--color-brand-terracota); font-weight: 600; font-size: 0.85rem; cursor: pointer;">
+              Limpiar Todo
+            </button>
+          }
+        </div>
+
+        @if (historialRecetas().length === 0) {
+          <div style="text-align: center; padding: 3rem 1rem; color: var(--color-text-muted);">
+            <p style="font-size: 0.95rem; font-style: italic; font-family: var(--font-serif);">
+              No se registran lanzamientos guardados en esta sesión de la cocina de ensayos.
+            </p>
+          </div>
+        } @else {
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+              <thead>
+                <tr style="border-bottom: 1px solid #D9D2C9; color: var(--color-text-charcoal); font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.5px;">
+                  <th style="padding: 0.75rem 0.5rem;">Receta</th>
+                  <th style="padding: 0.75rem 0.5rem; text-align: right;">Costo ($C_i$)</th>
+                  <th style="padding: 0.75rem 0.5rem; text-align: right;">P. Venta ($P_v$)</th>
+                  <th style="padding: 0.75rem 0.5rem; text-align: right;">Margen</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of historialRecetas(); track $index) {
+                  <tr style="border-bottom: 1px solid #ECE7DE;">
+                    <td style="padding: 1rem 0.5rem; font-weight: 600; color: var(--color-text-charcoal); font-family: var(--font-serif); font-size: 1.05rem;">
+                      {{ item.nombreReceta }}
+                    </td>
+                    <td style="padding: 1rem 0.5rem; text-align: right; color: var(--color-text-muted); font-weight: 500;">
+                      ${{ item.ingredienteCosto | number:'1.0-0' }}
+                    </td>
+                    <td style="padding: 1rem 0.5rem; text-align: right; font-weight: 700; color: var(--color-brand-terracota-dark);">
+                      ${{ item.precioVentaSugerido | number:'1.0-0' }}
+                    </td>
+                    <td style="padding: 1rem 0.5rem; text-align: right; font-weight: 600; color: var(--color-secondary-oliva-dark);">
+                      ${{ (item.precioVentaSugerido - item.ingredienteCosto) | number:'1.0-0' }}
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+    </div>
+  </div>
+</div>
