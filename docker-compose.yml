@@ -1,0 +1,46 @@
+# docker-compose.yml
+version: '3.8'
+
+services:
+  postgres-danoi:
+    image: postgres:16-alpine
+    container_name: postgres-danoi
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: reservas_danoi
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: danoi_secure_pass
+    volumes:
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - pgdata-danoi:/var/lib/postgresql/data
+    networks:
+      - danoi-network
+    restart: unless-stopped
+
+  backend-danoi:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backend-danoi
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-danoi:5432/reservas_danoi
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=danoi_secure_pass
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+      - JWT_SECRET=TrattoriaDaNoiSuperSecretKeyMustBeExtremelyLongAndSecure2026!
+      - JWT_EXPIRATION_MS=86400000
+    depends_on:
+      - postgres-danoi
+    networks:
+      - danoi-network
+    restart: unless-stopped
+
+volumes:
+  pgdata-danoi:
+
+networks:
+  danoi-network:
+    driver: bridge
