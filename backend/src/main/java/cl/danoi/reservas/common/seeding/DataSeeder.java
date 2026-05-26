@@ -80,19 +80,30 @@ public class DataSeeder implements CommandLineRunner {
         }
 
         // 3. Sembrar Usuarios
-        if (usuarioRepository.count() == 0) {
+        if (!usuarioRepository.existsByEmail("admin@danoi.cl")) {
             usuarioRepository.save(Usuario.builder()
                     .nombre("Administrador Da Noi")
                     .email("admin@danoi.cl")
                     .password(passwordEncoder.encode("admin123"))
                     .rol(Rol.ADMIN)
                     .build());
+        }
 
+        if (!usuarioRepository.existsByEmail("recepcion@danoi.cl")) {
             usuarioRepository.save(Usuario.builder()
                     .nombre("Recepcionista Da Noi")
                     .email("recepcion@danoi.cl")
                     .password(passwordEncoder.encode("recepcion123"))
                     .rol(Rol.RECEPCIONISTA)
+                    .build());
+        }
+
+        if (!usuarioRepository.existsByEmail("admin1@danoi.cl")) {
+            usuarioRepository.save(Usuario.builder()
+                    .nombre("Administrador Secundario")
+                    .email("admin1@danoi.cl")
+                    .password(passwordEncoder.encode("admin1234"))
+                    .rol(Rol.ADMIN)
                     .build());
         }
     }
