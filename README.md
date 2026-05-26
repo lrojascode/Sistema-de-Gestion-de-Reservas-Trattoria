@@ -193,6 +193,9 @@ Para ejecutar la batería de pruebas en local y asegurar que ninguna regla de ne
     npm run test
     ```
 
+> [!NOTE]
+> **Estado de Compilación:** El frontend de Angular 21 y todos sus componentes reactivos basados en Signals y Signal Forms han sido compilados exitosamente mediante `npm run build` en el entorno local (marzo de 2026) libre de advertencias y errores de tipos.
+
 ---
 
 ## ☁️ Despliegue en la Nube (Pruebas de Test)
