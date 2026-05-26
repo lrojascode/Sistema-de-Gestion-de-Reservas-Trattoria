@@ -1,1 +1,301 @@
-/* You can add global styles to this file, and also import other style files */
+/* styles.css */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* Paleta de Colores de Trattoria Da Noi */
+  --color-bg-hueso: #FAF8F5;
+  --color-brand-terracota: #A03E2D;
+  --color-brand-terracota-dark: #7E2E20;
+  --color-brand-terracota-light: #F4ECE9;
+  --color-secondary-oliva: #435848;
+  --color-secondary-oliva-light: #EAEFEA;
+  --color-secondary-oliva-dark: #324236;
+  --color-text-charcoal: #23211F;
+  --color-text-muted: #6B6661;
+  --color-gold-gnocchi: #D4AF37;
+  --color-gold-gnocchi-dark: #AA8B24;
+  --color-gold-gnocchi-light: #FBF6E5;
+
+  /* Fuentes */
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Outfit', -apple-system, sans-serif;
+
+  /* Transiciones y Sombras */
+  --transition-standard: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  --shadow-sm: 0 2px 8px rgba(35, 33, 31, 0.05);
+  --shadow-md: 0 8px 24px rgba(35, 33, 31, 0.08);
+  --shadow-lg: 0 16px 40px rgba(35, 33, 31, 0.12);
+  --shadow-gold: 0 8px 32px rgba(212, 175, 55, 0.25);
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--color-bg-hueso);
+  color: var(--color-text-charcoal);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-brand-terracota-dark);
+}
+
+a {
+  color: var(--color-brand-terracota);
+  text-decoration: none;
+  transition: var(--transition-standard);
+}
+
+a:hover {
+  color: var(--color-brand-terracota-dark);
+}
+
+button, .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.75rem 1.75rem;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  transition: var(--transition-standard);
+  letter-spacing: 0.5px;
+}
+
+.btn-primary {
+  background-color: var(--color-brand-terracota);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--color-brand-terracota-dark);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-secondary {
+  background-color: var(--color-secondary-oliva);
+  color: #fff;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--color-secondary-oliva-dark);
+  transform: translateY(-2px);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: var(--color-secondary-oliva);
+  border: 2px solid var(--color-secondary-oliva);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background-color: var(--color-secondary-oliva);
+  color: #fff;
+}
+
+button:disabled, .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Glassmorphism Classes */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: var(--shadow-md);
+}
+
+/* Inputs & Form Fields (Signal Forms Compatible) */
+.form-group {
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-text-charcoal);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="password"],
+.form-group input[type="number"],
+.form-group input[type="date"],
+.form-group input[type="time"],
+.form-group select,
+.form-group textarea {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid #D2C9C0;
+  background-color: #fff;
+  color: var(--color-text-charcoal);
+  transition: var(--transition-standard);
+  width: 100%;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--color-brand-terracota);
+  box-shadow: 0 0 0 3px rgba(160, 62, 45, 0.15);
+}
+
+.form-group .error-msg {
+  color: var(--color-brand-terracota);
+  font-size: 0.825rem;
+  margin-top: 0.4rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+}
+
+/* Special Gold Dia del Gnocchi design theme */
+.gnocchi-gold-theme {
+  background: linear-gradient(135deg, var(--color-gold-gnocchi-light) 0%, #FFFDF7 100%);
+  border: 2px solid var(--color-gold-gnocchi) !important;
+  box-shadow: var(--shadow-gold) !important;
+}
+
+.gnocchi-gold-theme h2,
+.gnocchi-gold-theme h3 {
+  color: var(--color-gold-gnocchi-dark) !important;
+}
+
+.gnocchi-gold-badge {
+  background-color: var(--color-gold-gnocchi);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.25rem 0.6rem;
+  border-radius: 50px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Floor Plan / Mesa grid styles */
+.floor-plan {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 1.25rem;
+  padding: 1.5rem;
+  background: #EFECE6;
+  border-radius: var(--radius-md);
+  border: 1px solid #E0DCD3;
+  margin-top: 1rem;
+}
+
+.mesa-card {
+  aspect-ratio: 1;
+  background-color: #fff;
+  border: 2px solid #D9D2C9;
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition-standard);
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.mesa-card:hover:not(.occupied):not(.disabled) {
+  transform: scale(1.05);
+  border-color: var(--color-brand-terracota);
+  box-shadow: var(--shadow-md);
+}
+
+.mesa-card.selected {
+  background-color: var(--color-brand-terracota-light);
+  border-color: var(--color-brand-terracota);
+  color: var(--color-brand-terracota-dark);
+}
+
+.mesa-card.selected .mesa-number {
+  color: var(--color-brand-terracota-dark);
+}
+
+.mesa-card.occupied {
+  background-color: #E2DDD5;
+  border-color: #C8BFB2;
+  color: #8C8479;
+  cursor: not-allowed;
+}
+
+.mesa-card.occupied .mesa-number {
+  color: #8C8479;
+}
+
+.mesa-card .mesa-number {
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--color-secondary-oliva-dark);
+  line-height: 1;
+}
+
+.mesa-card .mesa-cap {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  margin-top: 0.25rem;
+}
+
+.mesa-card .status-indicator {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #2ECC71;
+}
+
+.mesa-card.occupied .status-indicator {
+  background-color: #E74C3C;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease forwards;
+}

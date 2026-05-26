@@ -1,0 +1,171 @@
+<!-- reserva.html -->
+<div class="reserva-container animate-fade-in" style="max-width: 1200px; margin: 0 auto; padding: 2rem 1rem;">
+  
+  <!-- Header de Branding Premium -->
+  <header style="text-align: center; margin-bottom: 3.5rem;">
+    <span style="font-family: var(--font-sans); text-transform: uppercase; letter-spacing: 2px; color: var(--color-brand-terracota); font-weight: 600; font-size: 0.9rem;">Trattoria Da Noi</span>
+    <h1 style="font-family: var(--font-serif); font-size: 3.2rem; margin-top: 0.5rem; color: var(--color-brand-terracota-dark); font-weight: 800; letter-spacing: -0.5px;">L’arte di mangiare bene</h1>
+    <p style="font-family: var(--font-serif); font-style: italic; color: var(--color-text-muted); font-size: 1.25rem; margin-top: 0.5rem;">Tradición familiar, nostalgia y pastas artesanales en Barrio Italia.</p>
+    <div style="width: 80px; height: 3px; background-color: var(--color-brand-terracota); margin: 1.5rem auto 0;"></div>
+  </header>
+
+  <!-- Contenido de Reserva en Dos Columnas -->
+  <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem; align-items: start;">
+    
+    <!-- Columna Izquierda: Parametrización y Mapa de Mesas -->
+    <div>
+      <section class="glass-panel" style="padding: 2rem; border-radius: var(--radius-lg); margin-bottom: 2rem;">
+        <h2 style="font-size: 1.8rem; margin-bottom: 1.5rem; border-bottom: 1px solid #E5DFD5; padding-bottom: 0.75rem;">1. Planifica tu Experiencia</h2>
+        
+        <!-- Fecha y Hora -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+          <div class="form-group">
+            <label for="fecha">Selecciona Fecha</label>
+            <input type="date" id="fecha" [value]="fechaSeleccionada()" (change)="fechaSeleccionada.set($any($event.target).value); onFechaHoraCambia()" style="height: 48px; border-radius: var(--radius-sm);" />
+          </div>
+          <div class="form-group">
+            <label for="hora">Selecciona Hora</label>
+            <select id="hora" [value]="horaSeleccionada()" (change)="horaSeleccionada.set($any($event.target).value); onFechaHoraCambia()" style="height: 48px; border-radius: var(--radius-sm);">
+              <option value="12:30">Almuerzo - 12:30</option>
+              <option value="13:30">Almuerzo - 13:30</option>
+              <option value="14:30">Almuerzo - 14:30</option>
+              <option value="19:30">Cena - 19:30</option>
+              <option value="20:30">Cena - 20:30</option>
+              <option value="21:30">Cena - 21:30</option>
+              <option value="22:30">Cena - 22:30</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Selector de Zonas -->
+        <h3 style="font-size: 1.1rem; text-transform: uppercase; font-family: var(--font-sans); color: var(--color-text-charcoal); font-weight: 600; margin-bottom: 1rem; letter-spacing: 0.5px;">2. Selecciona la Zona de tu Preferencia</h3>
+        <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2rem;">
+          @for (zona of zonas; track zona.id) {
+            <div (click)="seleccionarZona(zona.id)" 
+                 [style.border-color]="zonaSeleccionada() === zona.id ? 'var(--color-brand-terracota)' : '#D9D2C9'"
+                 [style.background-color]="zonaSeleccionada() === zona.id ? 'var(--color-brand-terracota-light)' : '#fff'"
+                 style="padding: 1.25rem; border: 2px solid; border-radius: var(--radius-md); cursor: pointer; transition: var(--transition-standard); display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center;">
+              <div>
+                <h4 style="font-size: 1.25rem; margin-bottom: 0.25rem;">{{ zona.nombre }}</h4>
+                <p style="font-size: 0.85rem; color: var(--color-text-muted); margin-bottom: 0.5rem; font-style: italic;">{{ zona.subtitulo }}</p>
+                <p style="font-size: 0.9rem; color: var(--color-text-charcoal); line-height: 1.4;">{{ zona.descripcion }}</p>
+              </div>
+              <span style="font-size: 0.8rem; font-weight: 600; color: var(--color-secondary-oliva); text-transform: uppercase; background-color: var(--color-secondary-oliva-light); padding: 0.25rem 0.5rem; border-radius: 4px;">
+                {{ zona.capacidad }}
+              </span>
+            </div>
+          }
+        </div>
+
+        <!-- Plano de Mesas Digital Interactivo -->
+        <h3 style="font-size: 1.1rem; text-transform: uppercase; font-family: var(--font-sans); color: var(--color-text-charcoal); font-weight: 600; margin-bottom: 0.5rem; letter-spacing: 0.5px;">3. Selecciona tu Mesa en el Mapa</h3>
+        <p style="font-size: 0.9rem; color: var(--color-text-muted); margin-bottom: 1rem;">Las mesas verdes están libres para ti. Las grises se encuentran ocupadas temporalmente.</p>
+        
+        <div class="floor-plan">
+          @for (mesa of mesas(); track mesa.id) {
+            <div (click)="seleccionarMesa(mesa.id)"
+                 [class.selected]="mesaSeleccionadaId() === mesa.id"
+                 [class.occupied]="mesasOcupadasIds().includes(mesa.id)"
+                 class="mesa-card">
+              <span class="status-indicator"></span>
+              <span class="mesa-number">{{ mesa.numeroMesa }}</span>
+              <span class="mesa-cap">Cap. {{ mesa.capacidad }}</span>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+
+    <!-- Columna Derecha: Formulario de Registro y CRM -->
+    <div>
+      <section class="glass-panel" 
+               [class.gnocchi-gold-theme]="esDiaDelGnocchi()"
+               style="padding: 2.5rem; border-radius: var(--radius-lg); position: sticky; top: 2rem;">
+        
+        <!-- Banner dorado si es el Día del Gnocchi -->
+        @if (esDiaDelGnocchi()) {
+          <div style="text-align: center; margin-bottom: 1.5rem;">
+            <div class="gnocchi-gold-badge">
+              🍝 Día del Gnocchi de la Fortuna (29)
+            </div>
+            <p style="font-size: 0.9rem; color: var(--color-gold-gnocchi-dark); margin-top: 0.5rem; font-weight: 500; font-style: italic;">
+              ¡Hoy cada reserva incluye tradición de abundancia! Puedes pre-seleccionar tu plato para asegurar disponibilidad.
+            </p>
+          </div>
+        }
+
+        <h2 style="font-size: 1.8rem; margin-bottom: 1.5rem; border-bottom: 1px solid #E5DFD5; padding-bottom: 0.75rem;">Completa tu Registro</h2>
+
+        <form (submit)="onSubmit(); $event.preventDefault()">
+          <!-- Nombre Completo -->
+          <div class="form-group">
+            <label>Nombre Completo</label>
+            <input [formField]="bookingForm.clienteNombre" placeholder="Ej. Luis Ramírez" style="height: 48px;" />
+            @if (bookingForm.clienteNombre().touched() && bookingForm.clienteNombre().errors().length) {
+              <span class="error-msg">{{ bookingForm.clienteNombre().errors()[0].message }}</span>
+            }
+          </div>
+
+          <!-- Teléfono Móvil -->
+          <div class="form-group">
+            <label>Teléfono Móvil</label>
+            <input [formField]="bookingForm.clienteTelefono" placeholder="Ej. +56912345678" style="height: 48px;" />
+            @if (bookingForm.clienteTelefono().touched() && bookingForm.clienteTelefono().errors().length) {
+              <span class="error-msg">{{ bookingForm.clienteTelefono().errors()[0].message }}</span>
+            }
+          </div>
+
+          <!-- Correo Electrónico -->
+          <div class="form-group">
+            <label>Correo Electrónico</label>
+            <input type="email" [formField]="bookingForm.clienteEmail" placeholder="Ej. cliente@danoi.cl" style="height: 48px;" />
+            @if (bookingForm.clienteEmail().touched() && bookingForm.clienteEmail().errors().length) {
+              <span class="error-msg">{{ bookingForm.clienteEmail().errors()[0].message }}</span>
+            }
+          </div>
+
+          <!-- Día del Gnocchi pre-selección Checkbox -->
+          @if (esDiaDelGnocchi()) {
+            <div style="background-color: rgba(212, 175, 55, 0.08); border: 1px solid rgba(212, 175, 55, 0.3); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.5rem; display: flex; align-items: flex-start; gap: 0.75rem;">
+              <input type="checkbox" id="gnocchiCheck" [formField]="bookingForm.preseleccionaGnocchi" style="margin-top: 0.25rem; width: 18px; height: 18px; cursor: pointer;" />
+              <label for="gnocchiCheck" style="font-size: 0.9rem; color: var(--color-gold-gnocchi-dark); font-weight: 500; cursor: pointer; line-height: 1.4; user-select: none;">
+                <strong>Asegurar plato de Gnocchis tradicionales</strong><br>
+                Pre-seleccionar mi plato para agilizar la preparación en cocina y asegurar mermas cero de pastas de la fábrica.
+              </label>
+            </div>
+          }
+
+          <!-- Checkbox Club Da Noi CRM -->
+          <div style="background-color: var(--color-brand-terracota-light); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 2rem; display: flex; align-items: flex-start; gap: 0.75rem;">
+            <input type="checkbox" id="clubCheck" [formField]="bookingForm.unirseClub" style="margin-top: 0.25rem; width: 18px; height: 18px; cursor: pointer;" />
+            <label for="clubCheck" style="font-size: 0.875rem; color: var(--color-brand-terracota-dark); font-weight: 500; cursor: pointer; line-height: 1.4; user-select: none;">
+              <strong>Unirme al Club Da Noi (Fidelización Directa)</strong><br>
+              Autorizo el envío de promociones del Emporio de pastas, eventos de cata y cupones de descuento exclusivos directo a mi correo.
+            </label>
+          </div>
+
+          <!-- Botón de Confirmación -->
+          <button type="submit" 
+                  [disabled]="bookingForm().invalid() || mesaSeleccionadaId() === null"
+                  [style.background-color]="esDiaDelGnocchi() ? 'var(--color-gold-gnocchi-dark)' : 'var(--color-brand-terracota)'"
+                  class="btn btn-primary" 
+                  style="width: 100%; height: 52px; font-size: 1.1rem; border-radius: var(--radius-sm); text-transform: uppercase; font-weight: 700; box-shadow: var(--shadow-sm);">
+            Confirmar Reserva
+          </button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <!-- Footer con enlace a portal staff -->
+  <footer style="margin-top: 5rem; text-align: center; border-top: 1px solid #E5DFD5; padding-top: 2rem;">
+    <p style="font-size: 0.85rem; color: var(--color-text-muted);">
+      © 2026 Trattoria Da Noi Compañía Limitada. Todos los derechos reservados.
+    </p>
+    <p style="margin-top: 0.5rem;">
+      <a routerLink="/login" style="font-size: 0.85rem; font-weight: 600; color: var(--color-secondary-oliva); display: inline-flex; align-items: center; gap: 4px;">
+        Acceso Personal (Staff Portal) →
+      </a>
+    </p>
+  </footer>
+</div>
