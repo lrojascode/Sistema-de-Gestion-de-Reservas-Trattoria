@@ -1,0 +1,23 @@
+# IDEs and OS
+.DS_Store
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Node/Angular
+node_modules/
+dist/
+.angular/
+.env
+
+# Maven/Java
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.tar.gz
