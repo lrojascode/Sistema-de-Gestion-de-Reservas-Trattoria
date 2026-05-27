@@ -1,11 +1,11 @@
-# Sistema de Gestión de Reservas - Trattoria Da Noi 🍝
+# Sistema de Gestión de Reservas - Trattoria Da Noi
 > *"L’arte di mangiare bene" — Una mezcla digital premium de tradición, nostalgia familiar y optimización gastronómica en Barrio Italia.*
 
 Este es el repositorio oficial del Sistema de Gestión de Reservas omnicanal diseñado a medida para **Trattoria Da Noi** (Santiago, Chile), un restobar e histórico emporio gastronómico. El sistema unifica la operación física de sus comedores tradicionales, introduce reglas de negocio inteligentes para eventos de alta demanda como el **"Día del Gnocchi"** (cada 29 de mes) y provee un panel administrativo para el costeo financiero de recetas del emporio.
 
 ---
 
-## 🚀 Características Clave
+## Características Clave
 
 *   **Gestión Inteligente de Mesas por Zonas:**
     *   **Comedor de la Nonna (Zona Histórica):** Reservas de alta fidelización emocional que requieren confirmación del recepcionista para asegurar un trato premium personalizado.
@@ -25,7 +25,7 @@ Este es el repositorio oficial del Sistema de Gestión de Reservas omnicanal dis
 
 ---
 
-## 🛠️ Stack Tecnológico (Edición 2026)
+## Stack Tecnológico (Edición 2026)
 
 ### Backend (API REST)
 *   **Core:** Java 21 LTS / Spring Boot 3.4+
@@ -46,7 +46,7 @@ Este es el repositorio oficial del Sistema de Gestión de Reservas omnicanal dis
 
 ---
 
-## 💎 Decisiones Técnicas y de Diseño Destacadas
+## Decisiones Técnicas y de Diseño Destacadas
 
 Este proyecto demuestra un enfoque pragmático y de nivel senior al resolver desafíos técnicos complejos utilizando estándares modernos:
 
@@ -61,7 +61,7 @@ Este proyecto demuestra un enfoque pragmático y de nivel senior al resolver des
 
 ---
 
-## 🗺️ Arquitectura de la Aplicación
+## Arquitectura de la Aplicación
 
 El proyecto se organiza bajo una estructura desacoplada monorrepocitorio, aislando claramente las responsabilidades del servidor REST y del cliente web.
 
@@ -92,10 +92,10 @@ reservas-trattoria/
 
 ---
 
-## 🔌 API Endpoints (Swagger)
+##  API Endpoints (Swagger)
 
 Cuando el backend se encuentra en ejecución local, se puede acceder a la interfaz interactiva de Swagger UI en:
-👉 `http://localhost:8080/swagger-ui/index.html`
+`http://localhost:8080/swagger-ui/index.html`
 
 ### Endpoints Principales
 
@@ -112,7 +112,7 @@ Cuando el backend se encuentra en ejecución local, se puede acceder a la interf
 
 ---
 
-## ⚙️ Variables de Entorno (`.env`)
+## Variables de Entorno (`.env`)
 
 Para la configuración del sistema en local y entornos de staging, cree un archivo `.env` en la raíz del proyecto para suministrar las credenciales del orquestador:
 
@@ -131,7 +131,7 @@ JWT_EXPIRATION_MS=86400000 # 24 Horas
 
 ---
 
-## 📦 Instrucciones de Ejecución
+## Instrucciones de Ejecución
 
 ### Método A: Levantamiento Integral con Docker Compose (Recomendado)
 
@@ -193,7 +193,7 @@ docker run --name postgres-danoi -e POSTGRES_DB=reservas_danoi -e POSTGRES_USER=
 
 ---
 
-## 🧪 Pruebas Automatizadas (Local Testing)
+## Pruebas Automatizadas (Local Testing)
 
 Para ejecutar la batería de pruebas en local y asegurar que ninguna regla de negocio o cálculo de margen financiero se haya roto:
 
@@ -213,7 +213,7 @@ Para ejecutar la batería de pruebas en local y asegurar que ninguna regla de ne
 
 ---
 
-## ☁️ Despliegue en la Nube (Pruebas de Test)
+## Despliegue en la Nube (Pruebas de Test)
 
 Para demostraciones no productivas del sistema, el entorno se encuentra preconfigurado para desplegarse de manera 100% gratuita utilizando el siguiente ecosistema:
 
@@ -223,5 +223,5 @@ Para demostraciones no productivas del sistema, el entorno se encuentra preconfi
 
 ---
 
-## 📸 Capturas de Pantalla y Mockups
+## Capturas de Pantalla y Mockups
 *(Se agregarán capturas del mapa de mesas dinámico, el panel del Comedor de la Nonna y el simulador de precios del Emporio una vez desplegado el entorno visual de la marcha blanca).*
