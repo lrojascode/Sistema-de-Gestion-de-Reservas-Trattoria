@@ -21,3 +21,10 @@ target/
 *.war
 *.ear
 *.tar.gz
+
+# Agent and study/plan files (Portfolio clean-up)
+.agents/
+skills-lock.json
+estudiar.md
+plan.md
+infonegocio.md

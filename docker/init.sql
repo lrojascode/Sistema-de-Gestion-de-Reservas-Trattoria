@@ -84,7 +84,7 @@ INSERT INTO mesas (numero_mesa, capacidad, zona_id, activa) VALUES
 (26, 4, 3, TRUE)
 ON CONFLICT (numero_mesa) DO NOTHING;
 
--- Semilla de Usuarios Staff (Contraseñas con BCrypt: admin123, recepcion123, admin1234)
+-- Semilla de Usuarios Staff (Contraseñas con BCrypt: admin123, recepcion123)
 -- El backend también tiene un inicializador por seguridad
 INSERT INTO usuarios (nombre, email, password, rol) VALUES
 ('Administrador', 'admin@danoi.cl', '$2a$10$UoWn6eWwR4CgL/qZ5cO66Ox2c71JqXmS6tP2L0RkWXo.6q6r/R7.e', 'ADMIN'),

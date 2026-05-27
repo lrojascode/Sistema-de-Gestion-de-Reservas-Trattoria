@@ -46,6 +46,21 @@ Este es el repositorio oficial del Sistema de Gestión de Reservas omnicanal dis
 
 ---
 
+## 💎 Decisiones Técnicas y de Diseño Destacadas
+
+Este proyecto demuestra un enfoque pragmático y de nivel senior al resolver desafíos técnicos complejos utilizando estándares modernos:
+
+*   **Reactividad de Grano Fino con Angular Signals**: Sustituimos el motor de detección de cambios tradicional de Angular (basado en Zone.js que verifica todo el árbol ante cualquier evento) por el nuevo paradigma de **Signals**. El uso de `signal`, `computed` y `effect` garantiza que solo los nodos del DOM que dependen de datos mutados se actualicen en tiempo real, optimizando el rendimiento general del Dashboard y el simulador de costeo.
+*   **Formularios con Signal Forms**: Implementación de la nueva API reactiva `@angular/forms/signals` para gestionar validaciones dinámicas instantáneas y estados semánticos directos desde CSS sin recurrir a costosos frameworks UI.
+*   **Branding con CSS Custom Properties e Identidad HSL**: El diseño visual premium está hecho 100% en Vanilla CSS (sin Tailwind) para maximizar el control estético y reducir la carga de recursos CSS innecesarios. Se utiliza un sistema basado en variables HSL para gestionar la paleta italiana (terracota, hueso, oliva) con transiciones dinámicas y paneles glassmorphic elegantes (`backdrop-filter`).
+*   **Manejo Elegante de Seguridad sin Estado**:
+    *   **JWT HMAC-SHA384**: El backend valida y firma los tokens con firmas criptográficas de alta entropía.
+    *   **Filtros no intrusivos**: Integración de un filtro `JwtAuthTokenFilter` personalizado en Spring Security que intercepta solicitudes entrantes y reestablece el contexto sin mantener memoria de sesión en el servidor.
+    *   **Excepciones Controladas**: Configuración de un interceptor de excepciones globales que traduce de manera consistente errores como `BadCredentialsException` en estados HTTP `401 Unauthorized` estructurados, evitando fugas de información interna.
+*   **Arquitectura Orientada al Dominio**: Backend segmentado en paquetes de contexto delimitado (`auth`, `mesa`, `reserva`, `costeo`), aislando las dependencias mediante inyección por constructor y promoviendo la inmutabilidad de los servicios.
+
+---
+
 ## 🗺️ Arquitectura de la Aplicación
 
 El proyecto se organiza bajo una estructura desacoplada monorrepocitorio, aislando claramente las responsabilidades del servidor REST y del cliente web.
