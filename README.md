@@ -1,227 +1,244 @@
-# Sistema de Gestión de Reservas - Trattoria Da Noi
-> *"L’arte di mangiare bene" — Una mezcla digital premium de tradición, nostalgia familiar y optimización gastronómica en Barrio Italia.*
+# Trattoria Da Noi — Restaurant Operations Platform
 
-Este es el repositorio oficial del Sistema de Gestión de Reservas omnicanal diseñado a medida para **Trattoria Da Noi** (Santiago, Chile), un restobar e histórico emporio gastronómico. El sistema unifica la operación física de sus comedores tradicionales, introduce reglas de negocio inteligentes para eventos de alta demanda como el **"Día del Gnocchi"** (cada 29 de mes) y provee un panel administrativo para el costeo financiero de recetas del emporio.
+Sistema de gestión de reservas y operaciones para **Trattoria Da Noi**, un restobar y emporio gastronómico de Barrio Italia, Santiago de Chile.
 
----
+> Repositorio: `Sistema-de-Gestion-de-Reservas-Trattoria`<br>
+> Producto: `restaurant-operations-platform`
 
-## Características Clave
+## Problema que resuelve
 
-*   **Gestión Inteligente de Mesas por Zonas:**
-    *   **Comedor de la Nonna (Zona Histórica):** Reservas de alta fidelización emocional que requieren confirmación del recepcionista para asegurar un trato premium personalizado.
-    *   **Salón Principal (Zona de Arte):** Flujo dinámico y reservación 100% automatizada rodeada de obras de Santos Guerra.
-    *   **Terraza y Emporio (Zona Casual):** Mesas exteriores y control de clientes de paso (Take Away).
-*   **Regla Especial del 29 (Día del Gnocchi):**
-    *   Sugerencia y pre-selección digital del plato tradicional de *Gnocchi de la Fortuna* en la vista del cliente.
-    *   Alertas visuales en el Dashboard de administración advirtiendo sobre la necesidad de alta rotación de mesas (máx. 90 minutos de estadía sugerida) y optimización en la fábrica de pastas.
-*   **Módulo Administrativo de Costeo (Food Cost):**
-    *   Calculadora financiera basada en la fórmula de margen de la trattoria:
-        $$P_v = \frac{C_i}{1 - \mu}$$
-        Donde el factor de margen bruto objetivo $\mu = 0.70$ (asegurando que el costo de ingredientes sea $\le 30\%$). Permite simular de forma sencilla el precio de venta recomendado ($P_v$) de nuevos lanzamientos del Emporio (ej. *Agnolotti de Alcachofas*).
-*   **Captura CRM para Fidelización Directa:**
-    *   Formulario de reservas con opción de suscripción al **Club Da Noi**, capturando perfiles de contacto (email, teléfono, preferencias de salón) directamente del cliente final para reducir la dependencia de agregadores externos (Rappi, Uber Eats).
-*   **Seguridad y Autenticación Basada en Roles:**
-    *   Integración de **Spring Security** y tokens **JWT** sin estado para roles `ADMIN` y `RECEPCIONISTA`.
+La operación de reservas de un restaurante con distintos salones no se limita a guardar nombres y horarios. El equipo necesita saber qué mesas están disponibles, aplicar reglas distintas por zona, evitar traslapes, confirmar reservas especiales y anticipar fechas de alta demanda. Además, el emporio necesita una forma simple de estimar precios de venta sin separar el costeo del resto de la operación.
 
----
+Esta plataforma centraliza esos procesos en una experiencia pública de reserva y un portal interno para el personal. El alcance actual es un **MVP demostrable**: implementa las reglas principales y una interfaz completa, pero todavía requiere trabajo de integración y despliegue antes de operar en producción.
 
-## Stack Tecnológico (Edición 2026)
+## Usuarios y permisos
 
-### Backend (API REST)
-*   **Core:** Java 21 LTS / Spring Boot 3.4+
-*   **Seguridad:** Spring Security, JWT (JSON Web Tokens), BCrypt
-*   **Persistencia:** Spring Data JPA, Hibernate, PostgreSQL Driver (PostgreSQL 16+)
-*   **Documentación:** OpenAPI 3 / Swagger UI, Springdoc OpenAPI
-*   **Utilidades:** Project Lombok, Validation (JSR 380)
+| Usuario | Necesidad principal | Acceso actual |
+| --- | --- | --- |
+| Cliente | Elegir fecha, hora, zona y mesa; registrar sus datos; adherirse al Club Da Noi y preseleccionar gnocchi el día 29 | Reserva pública y consulta pública de mesas |
+| Recepcionista | Revisar la agenda diaria y confirmar, cancelar o marcar asistencia | Dashboard, reservas y simulador de costeo mediante JWT |
+| Administrador | Gestionar al personal y la configuración operativa | Todo lo anterior, además de registro de usuarios y creación de mesas |
 
-### Frontend (SPA Client)
-*   **Core:** Angular 21 (Signals Core Reactivo, Signal Forms) / TypeScript 5.x
-*   **Estilos:** Vanilla CSS (Diseño Premium personalizado: paleta terracota, blanco hueso, verde olivo y tipografías Serif elegantes como Playfair Display)
-*   **Cliente HTTP:** Angular HttpClient con interceptores JWT automáticos
+La API aplica autorización por rol con Spring Security. Las rutas internas aceptan `ADMIN` o `RECEPCIONISTA`; la administración de usuarios y mesas queda reservada a `ADMIN`.
 
-### Infraestructura y Despliegue
-*   **Contenedores:** Docker, Docker Compose
-*   **Base de Datos Relacional:** PostgreSQL 16+
-*   **Opciones Cloud (Pruebas/Staging):** Supabase/Neon (DB), Render/Railway (Backend), Vercel (Frontend)
+## Funcionalidades
 
----
+- Reservas por fecha, hora, zona y mesa.
+- Prevención de reservas superpuestas dentro de una ventana de dos horas.
+- Confirmación automática en Salón Principal y Terraza/Emporio.
+- Estado `PENDIENTE` para reservas del Comedor de la Nonna, que requieren revisión humana.
+- Regla del día 29 con preselección de “Gnocchi de la Fortuna”.
+- Captura de email, teléfono y consentimiento para el Club Da Noi.
+- Dashboard diario con estados `PENDIENTE`, `CONFIRMADA`, `ASISTIDA` y `CANCELADA`.
+- Simulador de food cost con margen bruto objetivo de 70%:
 
-## Decisiones Técnicas y de Diseño Destacadas
+  ```text
+  precio de venta = costo de ingredientes / (1 - 0,70)
+  ```
 
-Este proyecto demuestra un enfoque pragmático y de nivel senior al resolver desafíos técnicos complejos utilizando estándares modernos:
+- Autenticación sin sesión mediante JWT y contraseñas BCrypt.
+- Contrato REST navegable mediante OpenAPI/Swagger UI.
 
-*   **Reactividad de Grano Fino con Angular Signals**: Sustituimos el motor de detección de cambios tradicional de Angular (basado en Zone.js que verifica todo el árbol ante cualquier evento) por el nuevo paradigma de **Signals**. El uso de `signal`, `computed` y `effect` garantiza que solo los nodos del DOM que dependen de datos mutados se actualicen en tiempo real, optimizando el rendimiento general del Dashboard y el simulador de costeo.
-*   **Formularios con Signal Forms**: Implementación de la nueva API reactiva `@angular/forms/signals` para gestionar validaciones dinámicas instantáneas y estados semánticos directos desde CSS sin recurrir a costosos frameworks UI.
-*   **Branding con CSS Custom Properties e Identidad HSL**: El diseño visual premium está hecho 100% en Vanilla CSS (sin Tailwind) para maximizar el control estético y reducir la carga de recursos CSS innecesarios. Se utiliza un sistema basado en variables HSL para gestionar la paleta italiana (terracota, hueso, oliva) con transiciones dinámicas y paneles glassmorphic elegantes (`backdrop-filter`).
-*   **Manejo Elegante de Seguridad sin Estado**:
-    *   **JWT HMAC-SHA384**: El backend valida y firma los tokens con firmas criptográficas de alta entropía.
-    *   **Filtros no intrusivos**: Integración de un filtro `JwtAuthTokenFilter` personalizado en Spring Security que intercepta solicitudes entrantes y reestablece el contexto sin mantener memoria de sesión en el servidor.
-    *   **Excepciones Controladas**: Configuración de un interceptor de excepciones globales que traduce de manera consistente errores como `BadCredentialsException` en estados HTTP `401 Unauthorized` estructurados, evitando fugas de información interna.
-*   **Arquitectura Orientada al Dominio**: Backend segmentado en paquetes de contexto delimitado (`auth`, `mesa`, `reserva`, `costeo`), aislando las dependencias mediante inyección por constructor y promoviendo la inmutabilidad de los servicios.
+## Capturas
 
----
+Las capturas corresponden a la aplicación Angular incluida en este repositorio y utilizan datos con la misma forma que la semilla local.
 
-## Arquitectura de la Aplicación
+### Reserva pública y selección de mesa
 
-El proyecto se organiza bajo una estructura desacoplada monorrepocitorio, aislando claramente las responsabilidades del servidor REST y del cliente web.
+![Flujo público de reservas de Trattoria Da Noi](docs/screenshots/reservation-flow.png)
 
-### Estructura de Carpetas del Proyecto
+### Acceso del personal
+
+![Inicio de sesión del portal de personal](docs/screenshots/staff-login.png)
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    C[Cliente] --> SPA[Angular 21 SPA]
+    S[Recepcionista / Admin] --> SPA
+    SPA -->|HTTP + JSON| API[Spring Boot 3.4 REST API]
+    SPA -->|Bearer JWT| API
+    API --> AUTH[Spring Security + JWT]
+    API --> DOM[Reservas · Mesas · Costeo]
+    AUTH --> DB[(PostgreSQL 16)]
+    DOM --> DB
+    API --> DOCS[OpenAPI / Swagger UI]
+```
+
+El monorepositorio separa el cliente y el servidor:
 
 ```text
-reservas-trattoria/
-├── backend/                        # API REST en Spring Boot (Maven)
-│   ├── src/main/java/cl/danoi/
-│   │   └── reservas/
-│   │       ├── auth/               # Gestión de usuarios, login y JWT
-│   │       ├── mesa/               # Entidades de Mesas y Zonas (Nonna, Salón, Terraza)
-│   │       ├── reserva/            # Lógica core de reservas y asignación
-│   │       ├── costeo/             # Algoritmos de costeo de platos
-│   │       └── common/             # Global exception handlers y DTOs transversales
-│   └── src/main/resources/
-│       └── application.yml         # Configuración del servidor (perfiles dev/prod)
-├── frontend/                       # Cliente Angular SPA (Angular 21)
-│   ├── src/app/
-│   │   ├── core/                   # Interceptores, guards y servicios auth singletons
-│   │   ├── shared/                 # Componentes genéricos y hoja de estilos global
-│   │   └── features/               # Módulos: login, reservas-cliente, dashboard, costeo
-│   └── package.json                # Configuración npm y scripts Angular
-├── docker/
-│   └── init.sql                    # Scripts de inicio de base de datos (semilla de zonas y mesas)
-└── docker-compose.yml              # Orquestación de infraestructura local
+.
+├── backend/
+│   ├── src/main/java/cl/danoi/reservas/
+│   │   ├── auth/       # Login, usuarios, roles y JWT
+│   │   ├── mesa/       # Mesas y zonas del restaurante
+│   │   ├── reserva/    # Reglas de disponibilidad y estados
+│   │   ├── costeo/     # Simulación de precio de venta
+│   │   └── common/     # Configuración, errores y semilla
+│   └── src/test/       # Pruebas unitarias de reglas de negocio
+├── frontend/
+│   └── src/app/
+│       ├── core/       # Guards, interceptor JWT, modelos y servicios
+│       └── features/   # Reserva, login, dashboard y costeo
+├── docker/init.sql     # Esquema y semilla inicial de PostgreSQL
+├── docs/screenshots/   # Evidencia visual del producto
+└── docker-compose.yml  # PostgreSQL + backend
 ```
 
----
+### Stack
 
-##  API Endpoints (Swagger)
+| Capa | Tecnología |
+| --- | --- |
+| Frontend | Angular 21, TypeScript 5.9, Signals, Signal Forms, RxJS, CSS propio |
+| Backend | Java 21, Spring Boot 3.4, Spring Web, Spring Data JPA, Spring Security |
+| Datos | PostgreSQL 16; H2 para pruebas |
+| Seguridad | JWT HMAC-SHA384, BCrypt y autorización por roles |
+| API | OpenAPI 3 y Swagger UI |
+| Infraestructura local | Docker y Docker Compose |
 
-Cuando el backend se encuentra en ejecución local, se puede acceder a la interfaz interactiva de Swagger UI en:
-`http://localhost:8080/swagger-ui/index.html`
+## Demo local
 
-### Endpoints Principales
+### Requisitos
 
-| HTTP Método | Ruta | Descripción | Acceso | Carga Útil (Payload) / Respuesta |
-| :--- | :--- | :--- | :--- | :--- |
-| **POST** | `/api/auth/login` | Inicia sesión del personal administrativo. Retorna token JWT. | Público | `{"email": "staff@danoi.cl", "password": "..."}` |
-| **POST** | `/api/auth/register` | Registra a un nuevo recepcionista o administrador en el sistema. | Solo `ADMIN` | `{"nombre": "...", "email": "...", "password": "...", "rol": "RECEPCIONISTA"}` |
-| **GET** | `/api/mesas` | Obtiene la lista completa de mesas del local, su capacidad y zona. | Público / Staff | Retorna lista de `MesaResponseDTO` |
-| **POST** | `/api/mesas` | Agrega una mesa física al mapa digital de un salón. | Solo `ADMIN` | `{"numeroMesa": 12, "capacidad": 4, "zona": "COMEDOR_NONNA"}` |
-| **GET** | `/api/reservas` | Lista las reservas registradas (filtrable por fecha y zona). | Staff | Retorna lista de `ReservaResponseDTO` |
-| **POST** | `/api/reservas` | Crea una reserva pública. Si es el día 29, alerta sobre el Día del Gnocchi. | Público / Staff | `{"clienteNombre": "...", "clienteTelefono": "...", "fechaHora": "2026-05-29T20:30:00", "mesaId": 3, "unirseClub": true}` |
-| **PUT** | `/api/reservas/{id}/estado` | Actualiza el estado de una reserva (CONFIRMADA, CANCELADA, ASISTIDA). | Staff | `{"estado": "CONFIRMADA"}` |
-| **POST** | `/api/costeo/simular` | Calcula el precio sugerido al Emporio ingresando el costo de insumos. | Staff | `{"ingredienteCosto": 4500}` -> Retorna `{"precioVentaSugerido": 15000}` |
+- Docker Desktop activo.
+- Java 21 y Maven para ejecutar o probar el backend sin Docker.
+- Node.js y npm para ejecutar el frontend.
 
----
+### 1. Configuración opcional
 
-## Variables de Entorno (`.env`)
+El proyecto incluye valores predeterminados exclusivos para la demo local. Para cambiarlos, copie el archivo de ejemplo y edite su copia; `.env` no se versiona.
 
-Para la configuración del sistema en local y entornos de staging, cree un archivo `.env` en la raíz del proyecto para suministrar las credenciales del orquestador:
-
-```env
-# Configuración Base de Datos PostgreSQL
-DB_HOST=postgres-danoi
-DB_PORT=5432
-DB_NAME=reservas_danoi
-DB_USER=postgres
-DB_PASSWORD=danoi_secure_pass
-
-# Configuración Seguridad JWT
-JWT_SECRET=TrattoriaDaNoiSuperSecretKeyMustBeExtremelyLongAndSecure2026!
-JWT_EXPIRATION_MS=86400000 # 24 Horas
-```
-
----
-
-## Instrucciones de Ejecución
-
-### Método A: Levantamiento Integral con Docker Compose (Recomendado)
-
-Requisitos previos: Tener **Docker Desktop** instalado y activo.
-
-1.  Clone el repositorio y sitúese en la raíz del proyecto.
-2.  Levante el orquestador:
-    ```bash
-    docker-compose up --build -d
-    ```
-3.  Este comando creará y levantará tres servicios:
-    *   **`postgres-danoi`**: Servidor de base de datos con las tablas e inserts de semillas iniciales.
-    *   **`backend-danoi`**: API en Spring Boot escuchando en `http://localhost:8080`.
-    *   **`frontend-danoi`**: Servidor web con la SPA de Angular en `http://localhost:4200`.
-
-Para detener la ejecución de forma limpia:
 ```bash
-docker-compose down -v
+cp .env.example .env
 ```
 
----
+### 2. Base de datos y API
 
-### Método B: Ejecución para Desarrollo (Paso a Paso)
+Desde la raíz:
 
-#### 1. Iniciar Base de Datos Local
-Ejecute una instancia rápida de PostgreSQL aislada en un puerto expuesto:
 ```bash
-docker run --name postgres-danoi -e POSTGRES_DB=reservas_danoi -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=danoi_secure_pass -p 5432:5432 -d postgres:16
+docker compose up --build -d
+docker compose ps
 ```
 
-#### 2. Levantar el Backend (Spring Boot)
-1.  Vaya al directorio del servidor:
-    ```bash
-    cd backend
-    ```
-2.  Configure las credenciales de conexión en `src/main/resources/application-dev.yml` (por defecto usa `localhost:5432` con usuario `postgres` y contraseña `danoi_secure_pass`).
-3.  Inicie el backend:
-    ```bash
-    ./mvnw spring-boot:run
-    ```
-4.  Compruebe que se levante correctamente y acceda a la API en `http://localhost:8080/api/mesas`.
+Compose levanta actualmente dos servicios:
 
-#### 3. Levantar el Frontend (Angular)
-1.  Abra otra terminal e ingrese al directorio del cliente:
-    ```bash
-    cd frontend
-    ```
-2.  Instale las dependencias de Node.js:
-    ```bash
-    npm install
-    ```
-3.  Inicie el servidor de desarrollo local de Angular:
-    ```bash
-    npm run start
-    # o bien
-    ng serve
-    ```
-4.  Visite la interfaz en `http://localhost:4200`. El sistema recargará automáticamente ante cualquier modificación en el código.
+- PostgreSQL: `localhost:5432`
+- API Spring Boot: `http://localhost:8080`
 
----
+Comprobación rápida:
 
-## Pruebas Automatizadas (Local Testing)
+```bash
+curl http://localhost:8080/api/mesas
+```
 
-Para ejecutar la batería de pruebas en local y asegurar que ninguna regla de negocio o cálculo de margen financiero se haya roto:
+Swagger UI queda disponible en [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html).
 
-*   **Correr Tests del Backend:**
-    ```bash
-    cd backend
-    ./mvnw test
-    ```
-*   **Correr Tests del Frontend:**
-    ```bash
-    cd frontend
-    npm run test
-    ```
+### 3. Frontend
 
-> [!NOTE]
-> **Estado de Compilación:** El frontend de Angular 21 y todos sus componentes reactivos basados en Signals y Signal Forms han sido compilados exitosamente mediante `npm run build` en el entorno local (marzo de 2026) libre de advertencias y errores de tipos.
+En otra terminal:
 
----
+```bash
+cd frontend
+npm ci
+npm start
+```
 
-## Despliegue en la Nube (Pruebas de Test)
+Abra [http://localhost:4200](http://localhost:4200). El frontend todavía no está incluido como servicio de Compose.
 
-Para demostraciones no productivas del sistema, el entorno se encuentra preconfigurado para desplegarse de manera 100% gratuita utilizando el siguiente ecosistema:
+### Semilla incluida
 
-1.  **Base de Datos en la Nube:** Hospedada en **Supabase** o **Neon.tech** (PostgreSQL Serverless), aportando una URL JDBC segura.
-2.  **API REST Backend:** Alojada en **Render.com** (Web Service). *(Nota: Tras 15 minutos de inactividad, la instancia gratuita se suspenderá temporalmente, demorando ~45 segundos en responder en el primer acceso).*
-3.  **Frontend Angular:** Hospedado en **Vercel** o **Netlify**, conectado mediante despliegue continuo (CI/CD) directo desde la rama `main` de GitHub.
+En una base nueva se crean:
 
----
+- 3 zonas: Comedor de la Nonna, Salón Principal y Terraza/Emporio.
+- 26 mesas con capacidades de 2, 4 o 6 personas.
+- 3 usuarios internos de demostración.
 
-## Capturas de Pantalla y Mockups
-*(Se agregarán capturas del mapa de mesas dinámico, el panel del Comedor de la Nonna y el simulador de precios del Emporio una vez desplegado el entorno visual de la marcha blanca).*
+| Rol | Email | Contraseña de demo |
+| --- | --- | --- |
+| Administrador | `admin@danoi.cl` | `admin123` |
+| Recepcionista | `recepcion@danoi.cl` | `recepcion123` |
+| Administrador secundario | `admin1@danoi.cl` | `admin1234` |
+
+> Estas credenciales se regeneran al iniciar el backend y son únicamente para desarrollo local. Deben eliminarse o reemplazarse antes de cualquier despliegue compartido.
+
+Para recrear por completo la base de demo:
+
+```bash
+docker compose down -v  # elimina el volumen local y sus datos
+docker compose up --build -d
+```
+
+## Recorrido de demostración
+
+1. En `/`, elija el Salón Principal y cree una reserva: su estado inicial será `CONFIRMADA`.
+2. Repita el flujo en el Comedor de la Nonna: la reserva quedará `PENDIENTE`.
+3. Ingrese en `/login` como recepcionista y cambie la reserva pendiente a `CONFIRMADA`.
+4. Desde el dashboard, marque una reserva como `ASISTIDA` o `CANCELADA`.
+5. Seleccione un día 29 para visualizar la experiencia especial de gnocchi.
+6. Abra `/costeo`, ingrese una receta y un costo de ingredientes para obtener el precio sugerido.
+
+## Flujos cubiertos por pruebas
+
+La suite backend versionada contiene cuatro pruebas unitarias:
+
+| Flujo | Resultado esperado | Archivo |
+| --- | --- | --- |
+| Reserva en Comedor de la Nonna | Se crea como `PENDIENTE` | `ReservaServiceTest` |
+| Reserva en Salón Principal | Se crea como `CONFIRMADA` | `ReservaServiceTest` |
+| Mesa con reserva en la ventana horaria | Se rechaza con una excepción de negocio | `ReservaServiceTest` |
+| Receta con costo de $3.000 y margen de 70% | Sugiere precio de $10.000 y food cost de 30% | `CosteoServiceTest` |
+
+Ejecución local:
+
+```bash
+cd backend
+mvn test
+```
+
+```bash
+cd frontend
+npm test -- --watch=false
+```
+
+El frontend cuenta por ahora con una prueba básica del shell de la aplicación. Aún faltan pruebas de componentes, integración HTTP y recorridos end-to-end.
+
+## API principal
+
+| Método | Ruta | Acceso | Propósito |
+| --- | --- | --- | --- |
+| `POST` | `/api/auth/login` | Público | Obtener un JWT de personal |
+| `POST` | `/api/auth/register` | Admin | Crear un usuario interno |
+| `GET` | `/api/mesas` | Público | Listar o filtrar mesas por zona |
+| `POST` | `/api/mesas` | Admin | Crear una mesa |
+| `POST` | `/api/reservas` | Público | Crear una reserva |
+| `GET` | `/api/reservas?fecha=YYYY-MM-DD` | Staff | Consultar la agenda del día |
+| `PUT` | `/api/reservas/{id}/estado` | Staff | Cambiar el estado de una reserva |
+| `POST` | `/api/costeo/simular` | Staff | Calcular el precio sugerido de una receta |
+
+## Estado de despliegue
+
+| Entorno | Estado |
+| --- | --- |
+| PostgreSQL local | Configurado mediante Docker Compose |
+| Backend local | Dockerfile y servicio Compose disponibles |
+| Frontend local | Disponible mediante Angular CLI; fuera de Compose |
+| CI/CD | No configurado |
+| Hosting público | No desplegado; no existe una URL de demo verificada |
+| Producción | No listo |
+
+Antes de desplegar se deben externalizar todos los secretos, retirar las cuentas de demostración, parametrizar la URL de la API del frontend, restringir CORS, agregar health checks, automatizar pruebas y crear una imagen de producción para el frontend.
+
+### Limitaciones conocidas
+
+- La pantalla pública intenta consultar la agenda protegida para calcular ocupación. Debe reemplazarse por un endpoint público que exponga solo disponibilidad, sin datos personales.
+- Los servicios Angular utilizan `http://localhost:8080` como URL fija.
+- Compose no incluye health checks ni espera activa de PostgreSQL.
+- No hay pruebas end-to-end ni evidencia de carga, accesibilidad o seguridad.
+- El historial del simulador de costeo vive únicamente en memoria del navegador.
+
+## Limpieza del repositorio
+
+Los artefactos de Maven y Angular, dependencias instaladas, archivos del sistema, configuraciones locales del editor, secretos `.env` y cobertura están excluidos mediante `.gitignore`. El repositorio conserva únicamente código fuente, configuración reproducible, documentación y capturas del producto.
